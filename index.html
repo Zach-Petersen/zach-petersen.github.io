@@ -228,7 +228,94 @@ h2{
   color:var(--muted);font-size:.94rem;
 }
 .abstract.open{display:block}
+/* ---------------- MEDIA & PRESS ---------------- */
 
+#media{
+  scroll-margin-top:68px;
+}
+
+#media .sec-head{
+  margin-bottom:32px;
+}
+
+.media-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:22px;
+}
+
+.media-card{
+  display:flex;
+  flex-direction:column;
+  padding:10px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  transition:border-color .2s;
+}
+
+.media-card:hover,
+.media-card:focus-visible{
+  border-color:var(--accent);
+}
+
+.media-image{
+  position:relative;
+  aspect-ratio:1.91;
+  overflow:hidden;
+  border-radius:7px;
+  background:linear-gradient(150deg,#030710,#11243e);
+}
+
+.media-image img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+}
+
+.media-source{
+  font:500 .75rem var(--mono);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:18px 12px 0;
+}
+
+.media-card h3{
+  font:600 1.22rem/1.32 var(--display);
+  margin:10px 12px 22px;
+}
+
+.media-read{
+  margin:auto 12px 10px;
+  color:var(--accent);
+  font-weight:500;
+}
+
+/* Tablet */
+
+@media(max-width:960px){
+  .media-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+/* Mobile */
+
+@media(max-width:860px){
+  #media{
+    scroll-margin-top:125px;
+  }
+}
+
+@media(max-width:640px){
+  .media-grid{
+    grid-template-columns:1fr;
+  }
+}
 /* awards */
 .award-list{margin:0;padding:0;list-style:none}
 .award-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 28px;padding:22px 0;border-top:1px solid var(--line);align-items:baseline}
@@ -281,6 +368,7 @@ footer .container{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-bet
       <a href="#about" data-link="about">About</a>
       <a href="#research" data-link="research">Research</a>
       <a href="#publications" data-link="publications">Publications</a>
+      <a href="#media" data-link="media">Media</a>
       <a href="#awards" data-link="awards">Awards</a>
       <a href="#contact" data-link="contact">Contact</a>
     </nav>
@@ -528,7 +616,50 @@ Presentations</div>
     </article>
 
   </section>
+<!-- ================= MEDIA & PRESS ================= -->
 
+<section id="media">
+
+  <div class="sec-head reveal">
+    <div class="stacked">Press
+Coverage</div>
+
+    <div>
+      <h2>Media &amp; Press</h2>
+    </div>
+  </div>
+
+  <div class="media-grid">
+
+    <!-- ARTICLE 1: NEW SCIENTIST -->
+
+    <a class="media-card reveal"
+       href="https://www.newscientist.com/article/2598378-nuclear-bomb-in-space-would-disable-98-per-cent-of-satellites-within-a-week/"
+       target="_blank"
+       rel="noopener noreferrer">
+
+      <div class="media-image"></div>
+
+      <span class="media-source">
+        New Scientist
+      </span>
+
+      <h3>
+        Nuclear bomb in space would disable 98 per cent
+        of satellites within a week
+      </h3>
+
+      <span class="media-read">
+        Read article ↗
+      </span>
+
+    </a>
+
+    <!-- ADD FUTURE ARTICLES HERE -->
+
+  </div>
+
+</section>
   <!-- ============================== AWARDS ============================= -->
   <section id="awards">
     <div class="sec-head reveal">
@@ -600,7 +731,38 @@ Contact</div>
     const open = el.classList.toggle('open');
     if (btn) btn.setAttribute('aria-expanded', open);
   }
+// Automatic media thumbnails
 
+document.querySelectorAll('.media-card').forEach(card => {
+
+  const image = new Image();
+  const container = card.querySelector('.media-image');
+
+  image.alt = '';
+  image.loading = 'lazy';
+  image.referrerPolicy = 'no-referrer';
+  image.style.opacity = '0';
+  image.style.transition = 'opacity .3s ease';
+
+  image.onload = () => {
+    if (image.naturalWidth >= 200) {
+      image.style.opacity = '1';
+    } else {
+      container.style.display = 'none';
+    }
+  };
+
+  image.onerror = () => {
+    container.style.display = 'none';
+  };
+
+  container.append(image);
+
+  image.src =
+    'https://api.microlink.io/?embed=image.url&url='
+    + encodeURIComponent(card.href);
+
+});
   // scroll-reveal
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -616,7 +778,7 @@ Contact</div>
       }
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
-  ['about','research','publications','awards','contact'].forEach(id => {
+  ['about','research','publications','media','awards','contact'].forEach(id => {
     const el = document.getElementById(id);
     if (el) secObserver.observe(el);
   });
